@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1d6fa8">
+  <meta name="apple-mobile-web-app-title" content="Camp Curiosity Archery">
+  <meta name="description" content="Camp Curiosity Archery — a sunny outdoor range game for phones and computers. Drag back, aim, and let the arrow fly.">
+  <title>Camp Curiosity Archery</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="range" aria-label="Archery range"></canvas>
+
+  <div class="hud" id="hud" hidden>
+    <div class="hud-card" id="scoreCard">
+      <div class="hud-kicker" id="modeLabel">Range Round</div>
+      <div class="hud-score"><span id="scoreVal">0</span><small id="scoreUnit">pts</small></div>
+      <div class="hud-meta"><span id="arrowVal">10</span> arrows left · Best <span id="bestVal">0</span></div>
+      <div class="wind" id="windBadge" hidden>
+        <span class="wind-label">Wind</span>
+        <span class="wind-arrow" id="windArrow">→</span>
+        <span id="windVal">0</span>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="Mute sound">🔊</button>
+      <button type="button" class="icon-btn wide" id="menuBtn">Menu</button>
+    </div>
+    <div class="hint" id="hint">Drag back, aim, then release</div>
+  </div>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="overlay" id="menu">
+    <div class="card">
+      <p class="eyebrow">Camp Curiosity · Doylestown, PA</p>
+      <h1>Camp Curiosity <span>Archery</span></h1>
+      <p class="lede">A sunny camp range. Drag back like a slingshot, follow the aim guide, and stick the gold.</p>
+
+      <h2>Pick a game</h2>
+      <div class="choices" id="modeChoices">
+        <button type="button" class="choice sel" data-mode="range">
+          <b>Range Round</b>
+          <small>Ten arrows. Rings score 10 down to 1. Chase a clean card.</small>
+        </button>
+        <button type="button" class="choice" data-mode="balloons">
+          <b>Balloon Pop</b>
+          <small>Twelve arrows. Pop drifting balloons before they float away.</small>
+        </button>
+        <button type="button" class="choice" data-mode="moving">
+          <b>Moving Marks</b>
+          <small>Ten arrows at sliding targets. Lead the gold and let it fly.</small>
+        </button>
+      </div>
+
+      <h2>Difficulty</h2>
+      <div class="choices three" id="diffChoices">
+        <button type="button" class="choice sel" data-diff="easy">
+          <b>Easy</b>
+          <small>Short range, calm air, big aim guide.</small>
+        </button>
+        <button type="button" class="choice" data-diff="normal">
+          <b>Normal</b>
+          <small>Longer shot and a steady breeze.</small>
+        </button>
+        <button type="button" class="choice" data-diff="hard">
+          <b>Hard</b>
+          <small>Far target, gusty wind, moving marks.</small>
+        </button>
+      </div>
+
+      <p class="bestline" id="menuBest">Best: —</p>
+      <button type="button" class="go" id="playBtn">Take the line</button>
+      <p class="how">
+        <b>Phone:</b> drag back on the range, aim with the guide, and lift your finger to shoot.
+        <b>Computer:</b> click, drag, and release. Bigger pull sends a faster arrow.
+      </p>
+    </div>
+  </div>
+
+  <div class="overlay" id="over" hidden>
+    <div class="card narrow">
+      <p class="eyebrow" id="overKicker">Round complete</p>
+      <h1 id="overTitle">Nice shooting</h1>
+      <div class="final" id="overScore">0</div>
+      <p class="bestline" id="overBest">Best: 0</p>
+      <p class="lede" id="overNote"></p>
+      <button type="button" class="go" id="againBtn">Shoot again</button>
+      <button type="button" class="ghost" id="changeBtn">Change game</button>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
