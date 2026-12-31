@@ -290,6 +290,9 @@
     $("overScore").textContent = String(G.score);
     $("overBest").textContent = "Best: " + getBest();
     $("overNote").textContent = MODES[G.mode].name + " on " + G.diff + " · " + G.shot + " arrows flown";
+    if (G.mode === "range") { if (G.score >= 80) GOALS.win("eighty"); if (tally.hits >= 10) GOALS.win("clean"); }
+    if (G.mode === "moving" && G.score >= 50) GOALS.win("move");
+    GOALS.rate($("overStars"), G.score, STAR_MARKS[G.mode][G.diff], "points");
     over.hidden = false;
     sfx.end();
   }
@@ -407,7 +410,42 @@
     return null;
   }
 
+  GOALS.setup({ key: "campCuriosityArchery.goals", list: [
+    { id: "gold", name: "Bullseye!", tip: "Hit a 10." },
+    { id: "three", name: "Triple gold", tip: "Hit 3 bullseyes in one round." },
+    { id: "row", name: "Steady hands", tip: "Hit 3 bullseyes in a row." },
+    { id: "clean", name: "Never miss", tip: "Hit the target with all 10 arrows in Range Round." },
+    { id: "eighty", name: "Sharpshooter", tip: "Score 80 in Range Round." },
+    { id: "goldpop", name: "Golden pop", tip: "Pop a gold balloon." },
+    { id: "pops", name: "Party popper", tip: "Pop 8 balloons in one round." },
+    { id: "move", name: "Moving day", tip: "Score 50 in Moving Marks." },
+    { id: "windy", name: "Wind reader", tip: "Hit a bullseye on Normal." },
+    { id: "hard", name: "Top archer", tip: "Hit a bullseye on Hard." }
+  ] });
+  var tally = { hits: 0, tens: 0, row: 0, pops: 0 };
+  function checkGoals(hit) {
+    if (G.shot === 0) tally = { hits: 0, tens: 0, row: 0, pops: 0 };
+    var ten = hit && hit.type === "target" && hit.score === 10;
+    if (hit && hit.type === "target") tally.hits++;
+    if (hit && hit.type === "balloon") { tally.pops++; if (hit.balloon.gold) GOALS.win("goldpop"); if (tally.pops >= 8) GOALS.win("pops"); }
+    tally.row = ten ? tally.row + 1 : 0;
+    if (ten) {
+      tally.tens++;
+      GOALS.win("gold");
+      if (tally.tens >= 3) GOALS.win("three");
+      if (tally.row >= 3) GOALS.win("row");
+      if (G.diff === "normal") GOALS.win("windy");
+      if (G.diff === "hard") GOALS.win("hard");
+    }
+  }
+  var STAR_MARKS = {
+    range: { easy: [40, 65, 85], normal: [35, 60, 80], hard: [20, 40, 60] },
+    balloons: { easy: [40, 70, 100], normal: [30, 55, 85], hard: [25, 50, 75] },
+    moving: { easy: [35, 60, 80], normal: [25, 45, 65], hard: [15, 35, 55] }
+  };
+
   function resolveShot(hit, arrow) {
+    checkGoals(hit);
     var p = project(arrow.x, arrow.y, arrow.z);
     if (hit && hit.type === "balloon") {
       var b = G.balloons[hit.index];
@@ -1166,6 +1204,7 @@
   function padStep(dt) {
     if (!PAD.poll()) return;
     var h = PAD.hit;
+    if (GOALS.pad(dt, PAD)) return;
     if (h.y) $("muteBtn").click();
     if (!over.hidden) { if (h.b) $("changeBtn").click(); else PAD.menu(over, dt, $("againBtn")); return; }
     if (!menu.hidden) { if (h.menu) startGame(); else PAD.menu(menu, dt, $("playBtn")); padWait = true; return; }

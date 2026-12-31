@@ -346,3 +346,7 @@ h2 {
   #menu .bestline { margin: 7px 0 0; font-size: 13px; }
   .go { min-height: 46px; margin-top: 7px; font-size: 18px; }
 }
+
+.goalbtn { width: 100%; min-height: 42px; margin-top: 8px; border: 2px solid rgba(255, 210, 58, 0.75); border-radius: 14px; background: rgba(255, 210, 58, 0.16); color: #ffe27a; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+.goalbtn:active { transform: scale(0.98); }
+@media (max-height: 520px) { #menu .goalbtn { min-height: 32px; margin-top: 5px; font-size: 13px; } }

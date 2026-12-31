@@ -11,3 +11,7 @@ This is a static site: open `index.html` or serve the repo root. GitHub Pages ho
 ## Controller
 
 Xbox and other Bluetooth controllers work through `pad.js`. Hold A to draw, aim with the stick, let go to shoot. B puts the arrow back. Y mutes, Menu opens the menu.
+
+## Stars and goals
+
+`goals.js` runs the goals page, the "Goal done!" message and the 1 to 3 stars on end screens. The goal list and star scores are in the main `game.js`. Progress is saved in localStorage on each device.
