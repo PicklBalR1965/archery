@@ -1096,7 +1096,7 @@
     ctx.fill();
     ctx.restore();
 
-    if (G.pull) {
+    if (G.pull && G.pull.id !== "pad") {
       ctx.strokeStyle = "rgba(255,255,255,0.35)";
       ctx.setLineDash([4, 6]);
       ctx.beginPath();
@@ -1159,10 +1159,41 @@
     ctx.restore();
   }
 
+  // Xbox and other controllers: hold A to draw, aim with the stick, let go to shoot.
+  var dragWords = hint.textContent, padWait = false;
+  PAD.onchange = function () { hint.textContent = PAD.on ? "Hold A to draw, aim with the stick, let go to shoot" : dragWords; if (!PAD.on && G.pull && G.pull.id === "pad") G.pull = null; };
+  function padCurve(v) { return v * Math.pow(Math.abs(v), 0.7); }
+  function padStep(dt) {
+    if (!PAD.poll()) return;
+    var h = PAD.hit;
+    if (h.y) $("muteBtn").click();
+    if (!over.hidden) { if (h.b) $("changeBtn").click(); else PAD.menu(over, dt, $("againBtn")); return; }
+    if (!menu.hidden) { if (h.menu) startGame(); else PAD.menu(menu, dt, $("playBtn")); padWait = true; return; }
+    PAD.play();
+    if (h.menu || h.view) { $("menuBtn").click(); return; }
+    var hold = PAD.h.a || PAD.h.rt;
+    if (!hold) padWait = false;
+    if (G.state !== "aim") { if (hold) padWait = true; return; }
+    if (G.pull && G.pull.id !== "pad") return;               // a finger or mouse is aiming
+    if (hold && !padWait && !G.pull) {
+      G.pull = { id: "pad", sx: 0, sy: 0, x: 0, y: 0, power: 0.1, aimX: 0, aimY: 1.62 };
+      sfx.draw(); hint.hidden = true;
+    }
+    if (!G.pull) return;
+    var p = G.pull, sc = currentDiff().dist / 16;
+    p.power = Math.min(1, p.power + dt * 1.15);
+    p.aimX = clamp(p.aimX + (padCurve(PAD.lx || PAD.rx) * 2.1 + ((PAD.h.right ? 1 : 0) - (PAD.h.left ? 1 : 0)) * 0.55) * sc * dt, -4.2, 4.2);
+    p.aimY = clamp(p.aimY - (padCurve(PAD.ly || PAD.ry) * 1.8 + ((PAD.h.down ? 1 : 0) - (PAD.h.up ? 1 : 0)) * 0.55) * sc * dt, 0.35, 3.4);
+    p.sx = p.aimX * 110; p.x = 0;                             // leans the bow toward the aim
+    if (h.b) { G.pull = null; padWait = true; }
+    else if (!hold) { endPull({ pointerId: "pad" }); PAD.buzz(60, 0.5); }
+  }
+
   function frame(ts) {
     if (!G.lastTs) G.lastTs = ts;
     var dt = Math.min(0.033, (ts - G.lastTs) / 1000);
     G.lastTs = ts;
+    padStep(dt);
     if (G.playing) step(dt);
     else G.time += dt;
     drawScene();
