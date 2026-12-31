@@ -515,7 +515,13 @@
   canvas.addEventListener("pointerdown", beginPull);
   canvas.addEventListener("pointermove", movePull);
   canvas.addEventListener("pointerup", endPull);
-  canvas.addEventListener("pointercancel", endPull);
+  // A phone call, alert or swipe can interrupt a touch. Put the arrow back instead of firing it.
+  function cancelPull(e) {
+    if (!G.pull || (e && e.pointerId !== undefined && e.pointerId !== G.pull.id)) return;
+    G.pull = null;
+  }
+  canvas.addEventListener("pointercancel", cancelPull);
+  window.addEventListener("blur", function () { cancelPull(); });
 
   function step(dt) {
     G.time += dt;
